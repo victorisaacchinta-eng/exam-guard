@@ -119,7 +119,10 @@ dz.addEventListener('drop', e => {
 fileInput.addEventListener('change', e => {
   if (e.target.files.length) handleFile(e.target.files[0]);
 });
+// Each pick gets a number; a slower, earlier file must not overwrite the verdict for a newer one.
+let latestPick = 0;
 async function handleFile(file){
+  const pick = ++latestPick;
   fname.textContent = "Selected: " + file.name;
   result.classList.remove('show');
   result.innerHTML = '';
@@ -128,6 +131,7 @@ async function handleFile(file){
   const hex = Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
   const match = hex === KNOWN_FINGERPRINT;
   setTimeout(() => {
+    if (pick !== latestPick) return;
     if (match) {
       result.innerHTML = '<div class="verdict pass"><div class="ring pass"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div><div class="text"><b>Verified — Untampered</b><span>Fingerprint matches the record sealed on-chain</span></div></div><a class="txlink" href="https://preprod.cardanoscan.io/transaction/' + TX_HASH + '" target="_blank">View permanent record on Cardanoscan →</a>';
     } else {
